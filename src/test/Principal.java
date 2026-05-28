@@ -101,40 +101,43 @@ public class Principal {
 	
 	
 	private static Computadora convertirComputadora(String[] datos) {
-		String marca; String modelo; int hilos; float frecuencia; int ram; String marcaGrafica; int vram; int cantAlmacenamiento; int precio; int ganancia;
+		String marca; String modelo; String procesador; int hilos; float frecuencia; int ram; String marcaGrafica; String modeloGrafica; int vram; int cantAlmacenamiento; int precio; int ganancia;
 		marca = datos[0];
 		modelo = datos[1];
-		hilos = Integer.parseInt(datos[2]);
-		frecuencia = Float.parseFloat(datos[3]);
-		ram = Integer.parseInt(datos[4]);
-		marcaGrafica = datos[5];
-		vram = Integer.parseInt(datos[6]);
-		cantAlmacenamiento = Integer.parseInt(datos[7]);
-		precio = Integer.parseInt(datos[8]);
-		ganancia = Integer.parseInt(datos[9]);
+		procesador = datos[2];
+		hilos = Integer.parseInt(datos[3]);
+		frecuencia = Float.parseFloat(datos[4]);
+		ram = Integer.parseInt(datos[5]);
+		marcaGrafica = datos[6];
+		modeloGrafica = datos[7];
+		vram = Integer.parseInt(datos[8]); // Exception in thread "main" java.lang.NumberFormatException: For input string: "1.5f"
+		// Pero el 1.5f es de un programa no una computadora. No encuentro en donde se cruzan.
+		cantAlmacenamiento = Integer.parseInt(datos[9]);
+		precio = Integer.parseInt(datos[10]);
+		ganancia = Integer.parseInt(datos[11]);
 
 		
-		return new Computadora(marca, modelo, hilos, frecuencia, ram, marcaGrafica, vram, cantAlmacenamiento, precio, ganancia);
+		return new Computadora(marca, modelo, procesador, hilos, frecuencia, ram, marcaGrafica, modeloGrafica, vram, cantAlmacenamiento, precio, ganancia);
 		
 	}
 	
 	private static Computadora[] obtenerComputadoras(String[][] computadorasTotal) {
 		Computadora[] computadoras = new Computadora[computadorasTotal.length];
 		for (int i=0; i<computadorasTotal.length; i++) {
-			String[] datos = computadorasTotal[i];
-			computadoras[i] = convertirComputadora(datos);
+			String[] datosCompu = computadorasTotal[i];
+			computadoras[i] = convertirComputadora(datosCompu);
 		}
 		return computadoras;
 	}
 	
-	private static Programa convertirPrograma(String[] datos) {
+	private static Programa convertirPrograma(String[] datosPrograma) {
 		String nombre; int hilos; float frecuencia; int ram; int vram; int almacenamiento;
-		nombre = datos[0];
-		hilos = Integer.parseInt(datos[1]);
-		frecuencia = Float.parseFloat(datos[2]);
-		ram = Integer.parseInt(datos[3]);
-		vram = Integer.parseInt(datos[4]);
-		almacenamiento = Integer.parseInt(datos[5]);
+		nombre = datosPrograma[0];
+		hilos = Integer.parseInt(datosPrograma[1]);
+		frecuencia = Float.parseFloat(datosPrograma[2]);
+		ram = Integer.parseInt(datosPrograma[3]);
+		vram = Integer.parseInt(datosPrograma[4]);
+		almacenamiento = Integer.parseInt(datosPrograma[5]);
 
 		
 		return new Programa(nombre, hilos, frecuencia, ram, vram, almacenamiento);
@@ -153,6 +156,7 @@ public class Principal {
 	
 	private static boolean ejecutarAccion(Entrada e, int opcion) {
 		Computadora[] computadoras = obtenerComputadoras(computadorasTotal);
+		System.out.println(computadoras);
 		Programa[] programas = obtenerProgramas(programasTotal);
 		boolean deseaSalir = false;
 		switch(opcion) {
@@ -162,7 +166,7 @@ public class Principal {
 				devolverComputadoraCara(computadoras);
 			case 3:
 				Programa[] programasUsuario = seleccionarProgramas(e, programas);
-				Computadora[] computadorasAptas = devolverComputadorasAptas(programasUsuario);
+				Computadora[] computadorasAptas = devolverComputadorasAptas(computadoras, programasUsuario);
 				mostrarComputadoras(computadorasAptas);
 			case 4:
 				Computadora computadora = seleccionarComputadora(e, computadoras);
@@ -173,13 +177,89 @@ public class Principal {
 		return deseaSalir;
 	}
 
+	
 
-
-	private static void devolverComputadoraEconomica(Computadora[] computadoras) {
-		Computadora compuMenor = null;
-		for (Computadora compu: computadoras) {
-			if 
+	private static void mostrarComputadoras(Computadora[] computadoras) {
+		for(int i=0; i<computadoras.length; i++) {
+			System.out.println("Computadora Nº" + i + 1);
+			computadoras[i].mostrarDatos();
+			System.out.println("");
 		}
+		
+	}
+
+
+	private static Computadora[] devolverComputadorasAptas(Computadora[] computadoras, Programa[] programasUsuario) {
+		Computadora[] computadorasAptas = new Computadora[computadoras.length];
+		int contadorAptas = 0;
+		for (Computadora compu : computadoras) {
+			if(compu.programasCompatibles(programasUsuario)) {
+				computadorasAptas[contadorAptas] = compu;
+				contadorAptas++;
+			}
+		}
+		return computadorasAptas;
+	}
+
+
+	private static Programa seleccionarPrograma(Entrada e, Programa[] programas) {
+		for(int i=0; i<programas.length; i++) {
+			int itemVisible = i+1;
+			System.out.println(itemVisible + 1 + ") " + programas[i].nombre);
+		}
+		int numeroSeleccion = e.ingresarEntero(1, programas.length);
+		return programas[numeroSeleccion-1];
+	}
+	
+	private static Programa[] seleccionarProgramas(Entrada e, Programa[] programas) {
+		boolean terminado = false;
+		Programa[] programasSeleccionados = new Programa[programas.length];
+		int i = 0;
+		do {
+			Programa programa = seleccionarPrograma(e, programas);
+			programasSeleccionados[i] = programa;
+			System.out.println("Queres elegir otro? 0: No, 1: Si");
+			int respuesta = e.ingresarEntero(0, 1);
+			if (respuesta == 0) {
+				terminado = true;
+			}
+		} while(!terminado);
+		return programasSeleccionados;
+	}
+	
+		
+	private static Computadora seleccionarComputadora(Entrada e, Computadora[] computadoras) {
+		mostrarComputadoras(computadoras);
+		int numeroSeleccion = e.ingresarEntero(1, computadoras.length);
+		return computadoras[numeroSeleccion-1];
+	}
+	
+
+
+	private static Computadora devolverComputadoraCara(Computadora[] computadoras) {
+		Computadora compuMayor = null;
+		int ultimoPrecio = 0;
+		for (Computadora compu: computadoras) {
+			if (compu.precio > ultimoPrecio) {
+				ultimoPrecio = compu.precio;
+				compuMayor = compu;
+			}
+		}
+		return compuMayor;
+		
+	}
+
+
+	private static Computadora devolverComputadoraEconomica(Computadora[] computadoras) {
+		Computadora compuMenor = null;
+		int ultimoPrecio = 0;
+		for (Computadora compu: computadoras) {
+			if (compu.precio < ultimoPrecio) {
+				ultimoPrecio = compu.precio;
+				compuMenor = compu;
+			}
+		}
+		return compuMenor;
 		
 	}
 
